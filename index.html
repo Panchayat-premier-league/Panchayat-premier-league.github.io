@@ -501,5 +501,19 @@ var heroBtns=document.querySelectorAll('.hero .btn');
 if(heroBtns[0])heroBtns[0].onclick=function(){showPage('live')};
 if(heroBtns[1])heroBtns[1].onclick=function(){showPage('register')};
 </script>
+  <script>
+document.querySelectorAll('#admin button, #register button').forEach(function(b){
+var oc=b.getAttribute('onclick');
+if(!oc) return;
+var m=oc.match(/([A-Za-z_$][\w$]*)\s*\(/);
+if(!m) return;
+var fn=m[1];
+if(typeof window[fn]!=='function') return;
+b.onclick=function(){
+try{ window[fn](); }
+catch(err){ alert(err.message); }
+};
+});
+  </script>
 </body>
 </html>
