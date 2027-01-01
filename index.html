@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Panchayat Premier League</title>
+<style>
+:root{--gold:#f5c518;--gold2:#ffdf6b;--navy:#04102a;--card:#0a1c42;--line:#8a6d1f}
+*{box-sizing:border-box;font-family:Arial,sans-serif}
+body{margin:0;background:radial-gradient(circle at top,#12306e,#04102a 60%);color:#fff;padding-bottom:78px}
+header{display:flex;align-items:center;gap:12px;padding:14px 18px;background:rgba(3,10,28,.95);position:sticky;top:0;z-index:5;border-bottom:1px solid #263f74}
+header img{width:52px;height:52px;border-radius:50%;object-fit:cover;border:2px solid var(--gold);background:#0a1c42}
+header h1{margin:0;font-size:20px;color:#fff}
+header h1 span{color:var(--gold);display:block}
+header p{margin:2px 0 0;font-size:11px;letter-spacing:2px;color:#cbd5e1}
+nav{display:flex;gap:8px;overflow-x:auto;padding:12px;background:rgba(3,10,28,.95)}
+nav button{white-space:nowrap;background:transparent;color:#fff;border:0;padding:10px 14px;border-radius:10px;cursor:pointer;font-size:15px}
+nav button.active{background:linear-gradient(#ffdf6b,#e8ae00);color:#000;font-weight:bold}
+main{max-width:760px;margin:auto;padding:14px}
+.hero{text-align:center;padding:34px 14px 26px;border-radius:22px;border:1px solid var(--line);
+background:radial-gradient(circle at 50% 18%,#3159a8 0,#0a1c42 45%,#04102a 78%);box-shadow:0 0 35px rgba(245,197,24,.18) inset}
+.trophy{font-size:104px;line-height:1;filter:drop-shadow(0 12px 18px rgba(245,197,24,.55))}
+.hero h2{font-size:40px;margin:10px 0 4px;line-height:1.05;color:#fff;text-shadow:0 3px 0 #7a5b00}
+.hero h2 span{color:var(--gold);display:block}
+.hero p{color:#e5e7eb}
+.btn{background:linear-gradient(#ffdf6b,#e8ae00);color:#000;border:0;padding:15px 24px;border-radius:30px;font-weight:bold;cursor:pointer;font-size:16px;margin:5px}
+.btnred{background:linear-gradient(#ef4444,#b91c1c);color:#fff}
+.btngreen{background:#16a34a;color:#fff}
+.small{padding:8px 14px;font-size:14px;border-radius:10px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0}
+.stat,.card{background:linear-gradient(160deg,#0d2452,#071633);border:1px solid #6b5518;border-radius:16px;padding:18px;margin-bottom:16px}
+.stat{text-align:center;padding:16px 4px}
+.stat .icon{font-size:28px;color:var(--gold)}
+.stat b{font-size:25px;color:#fff;display:block;margin-top:5px}
+.stat span{font-size:13px;color:#cbd5e1}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+input,select{width:100%;padding:12px;margin:6px 0 12px;border-radius:9px;border:1px solid #263f74;background:#050f26;color:#fff}
+label{font-size:14px;color:#cbd5e1}
+table{width:100%;border-collapse:collapse}th,td{padding:10px;border-bottom:1px solid #263f74;text-align:left}
+th{color:var(--gold);font-size:12px;letter-spacing:1px}
+.hide{display:none}
+.score{font-size:72px;font-weight:bold;text-align:center;color:var(--gold);line-height:1}
+.center{text-align:center}
+.player{display:flex;gap:12px;align-items:center;border-bottom:1px solid #263f74;padding:12px 0}
+.player img{width:62px;height:62px;border-radius:50%;object-fit:cover;border:2px solid var(--gold)}
+.ballbtns{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.ballbtns button{padding:16px;border-radius:12px;border:0;font-size:17px;font-weight:bold;cursor:pointer;background:#1e3a6e;color:#fff}
+img.preview{width:110px;height:110px;object-fit:cover;border-radius:12px;display:none;margin:8px 0}
+a{color:var(--gold)}
+.teamCard{display:flex;gap:12px;align-items:center;background:linear-gradient(160deg,#0d2452,#071633);border:1px solid #6b5518;border-radius:14px;padding:14px}
+.shield{width:52px;height:58px;flex:0 0 52px;display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:17px;color:#fff;
+clip-path:polygon(50% 0,100% 12%,100% 55%,50% 100%,0 55%,0 12%);border:2px solid var(--gold)}
+.teamCard b{font-size:16px}.teamCard span{color:var(--gold);font-size:13px;display:block}
+.auctionCard{text-align:center;border:2px solid var(--gold);border-radius:22px;padding:24px 14px;position:relative;
+background:radial-gradient(circle at 50% 0,#274b8f,#071633 65%)}
+.liveBadge{position:absolute;top:16px;right:16px;background:#dc2626;color:#fff;padding:6px 13px;border-radius:20px;font-weight:bold;font-size:13px}
+.auctionPhoto{width:190px;height:190px;border-radius:50%;object-fit:cover;border:5px solid var(--gold);box-shadow:0 0 30px rgba(245,197,24,.55)}
+.bidPrice{font-size:58px;font-weight:bold;color:var(--gold);text-align:left;line-height:1}
+.bidBox{text-align:left;border-top:1px solid #6b5518;margin-top:18px;padding-top:14px}
+.bidBox small{color:var(--gold);letter-spacing:2px}
+.vsRow{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.vsTeam{display:flex;gap:9px;align-items:center;text-align:left;font-weight:bold}
+.progress{height:6px;background:#263f74;border-radius:10px;overflow:hidden;margin:14px 0}
+.progress div{height:100%;background:linear-gradient(90deg,#b8860b,var(--gold2))}
+.ballCircles{display:flex;gap:9px;flex-wrap:wrap;margin-top:10px}
+.ballCircles span{width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+border:2px solid #475569;background:#0f2149;font-weight:bold;font-size:17px}
+.ballCircles span.four,.ballCircles span.six{border-color:var(--gold);color:var(--gold)}
+.ballCircles span.wicket{background:#dc2626;border-color:#ef4444;color:#fff}
+.bottomNav{position:fixed;left:0;right:0;bottom:0;z-index:10;display:grid;grid-template-columns:repeat(5,1fr);
+background:rgba(3,10,28,.98);border-top:1px solid #6b5518;padding:8px 2px}
+.bottomNav button{background:none;border:0;color:#cbd5e1;font-size:12px;cursor:pointer}
+.bottomNav button b{display:block;font-size:21px;margin-bottom:2px}
+.bottomNav button.active{color:var(--gold)}
+@media(max-width:700px){.grid{grid-template-columns:1fr 1fr}.hero h2{font-size:34px}.score{font-size:60px}
+.ballbtns{grid-template-columns:repeat(3,1fr)}.stats{grid-template-columns:repeat(4,1fr)}}
+</style>
+</head>
+<body>
+<header>
+<img id="logoImg" alt="Logo">
+<div><h1>Panchayat <span>Premier League</span></h1><p>CRICKET TOURNAMENT</p></div>
+</header>
+<nav>
+<button class="active" onclick="tab('home',this)">Home</button>
+<button onclick="tab('live',this)">Live Match</button>
+<button onclick="tab('auction',this)">Auction</button>
+<button onclick="tab('register',this)">Register</button>
+<button onclick="tab('players',this)">Players</button>
+<button onclick="tab('schedule',this)">Schedule</button>
+<button onclick="tab('points',this)">Points Table</button>
+<button onclick="tab('statsPage',this)">Top Players</button>
+<button onclick="tab('admin',this)">Admin</button>
+</nav>
+<main>
+<section id="home">
+<div class="hero"><div class="trophy">🏆</div>
+<h2>PANCHAYAT <span>PREMIER LEAGUE</span></h2>
+<p>Village Cricket. Big Dreams. One Champion.</p>
+<p id="heroSeason">Season 1 • Cricket Tournament</p>
+<button class="btn btnred" onclick="goTab(1)">● LIVE MATCH</button>
+<button class="btn" onclick="goTab(3)">Register Now →</button>
+</div>
+<div class="stats">
+<div class="stat"><div class="icon">👥</div><b id="stTeams">8</b><span>Teams</span></div>
+<div class="stat"><div class="icon">👤</div><b id="stPlayers">0</b><span>Players</span></div>
+<div class="stat"><div class="icon">🏏</div><b id="stMatches">0</b><span>Matches</span></div>
+<div class="stat"><div class="icon">₹</div><b>₹<span id="stFee">200</span></b><span>Entry Fee</span></div>
+</div>
+<h2>— Teams</h2><div id="teamList" class="grid"></div>
+</section>
+
+<section id="live" class="hide">
+<h2 class="center" style="color:#ef4444">◎ LIVE MATCH</h2>
+<p class="center" id="liveSeason">PPL Season 1</p>
+<div class="card">
+<div class="vsRow"><div class="vsTeam" id="liveBatTeam">Team A</div><b>VS</b><div class="vsTeam" id="liveBowlTeam">Team B</div></div>
+<div class="score"><span id="liveScore">0/0</span> <small style="font-size:18px;color:#fff" id="liveTotalOvers">(10 Overs)</small></div>
+<p class="center" id="liveOver">Overs 0.0 / 10</p>
+<div class="progress"><div id="overProgress" style="width:0%"></div></div>
+<table><tr><th>BATSMAN</th><th>R</th><th>B</th></tr>
+<tr><td id="strikerRow">-</td><td><b style="color:var(--gold)" id="strikerRuns">0</b></td><td id="strikerBalls">(0)</td></tr>
+<tr><td id="nonRow">-</td><td><b style="color:var(--gold)" id="nonRuns">0</b></td><td id="nonBalls">(0)</td></tr></table>
+<table><tr><th>BOWLER</th><th>O</th><th>R</th><th>W</th></tr>
+<tr><td id="bowlerRow">-</td><td><b style="color:var(--gold)" id="bowlerOvers">0.0</b></td><td id="bowlerRuns">0</td><td id="bowlerWkts">0</td></tr></table>
+<p><b>This Over</b> <span style="color:var(--gold)">●</span></p>
+<div class="ballCircles" id="thisOverCircles"></div>
+<div class="stats" style="grid-template-columns:1fr 1fr">
+<div class="stat"><span>CRR</span><b style="color:var(--gold)" id="crr">0.00</b></div>
+<div class="stat"><span>PROJECTED</span><b style="color:var(--gold)" id="projected">0</b></div>
+</div>
+</div>
+</section>
+
+<section id="auction" class="hide">
+<h2 class="center">PLAYER AUCTION</h2>
+<p class="center" id="auctionSeason">Season 1 • Live Bidding</p>
+<div id="auctionLive"></div>
+<div class="card"><h2>💰 Team Purse</h2>
+<table><thead><tr><th>TEAM</th><th>PURSE LEFT</th><th>SQUAD</th></tr></thead>
+<tbody id="purseBody"></tbody></table></div>
+<div class="card"><h2>Sold Players</h2><div id="soldList"></div></div>
+<div class="card"><h2>Unsold Players</h2><div id="unsoldList"></div></div>
+</section>
+
+<section id="register" class="hide"><div class="card">
+<h2>Player Registration</h2>
+<p>Registration Fee: <b style="color:var(--gold)">₹<span id="feeText">200</span></b></p>
+<p>First pay on UPI: <b id="upiText">yourupi@bank</b>, then upload screenshot.</p>
+<form id="regForm">
+<label>Player Photo</label>
+<input type="file" id="photo" accept="image/*" required>
+<img id="photoPreview" class="preview">
+<div class="grid">
+<div><label>Full Name</label><input id="pname" required></div>
+<div><label>Village</label><input id="village" required></div>
+<div><label>Mobile Number</label><input id="mobile" type="tel" maxlength="10" required></div>
+<div><label>Age</label><input id="age" type="number" required></div>
+<div><label>Jersey Size</label><select id="jerseySize"><option>S</option><option>M</option><option>L</option><option>XL</option><option>XXL</option></select></div>
+<div><label>Jersey Number</label><input id="jerseyNo" type="number" required></div>
+</div>
+<label>Player Role</label>
+<select id="role"><option>Batsman</option><option>Bowler</option><option>All-Rounder</option><option>Wicket Keeper</option></select>
+<label>Payment Screenshot</label>
+<input type="file" id="screenshot" accept="image/*" required>
+<img id="shotPreview" class="preview">
+<button class="btn" style="width:100%" id="submitBtn">Submit Registration</button>
+</form><p id="regMsg"></p>
+</div></section>
+
+<section id="players" class="hide"><div class="card"><h2>Players</h2><div id="publicPlayers"></div></div></section>
+<section id="schedule" class="hide"><div class="card"><h2>Match Schedule</h2><div id="matchList"></div></div></section>
+<section id="points" class="hide"><div class="card"><h2>Points Table</h2>
+<table><thead><tr><th>#</th><th>Team</th><th>P</th><th>W</th><th>L</th><th>Pts</th></tr></thead>
+<tbody id="pointsBody"></tbody></table></div></section>
+
+<section id="statsPage" class="hide"><div class="grid">
+<div class="card"><h2>🟠 Most Runs</h2><div id="topRuns"></div></div>
+<div class="card"><h2>🟣 Most Wickets</h2><div id="topWickets"></div></div>
+<div class="card"><h2>Most Fours</h2><div id="topFours"></div></div>
+<div class="card"><h2>Most Sixes</h2><div id="topSixes"></div></div>
+</div></section>
+
+<section id="admin" class="hide">
+<div class="card" id="loginBox"><h2>Admin Login</h2>
+<input type="password" id="adminPass" placeholder="Admin Password">
+<button class="btn" style="width:100%" onclick="adminLogin()">Login</button></div>
+
+<div id="adminPanel" class="hide">
+<div class="card"><h2>League Settings</h2>
+<label>League Name</label><input id="setName">
+<label>Season</label><input id="setSeason">
+<label>Registration Fee</label><input id="setFee" type="number">
+<label>UPI ID</label><input id="setUpi">
+<label>Golden Colour</label><input id="setColor" type="color">
+<label>League Logo</label><input type="file" id="setLogo" accept="image/*">
+<label>Team Names (separate with commas)</label><input id="setTeams">
+<button class="btn" onclick="saveSettings()">Save Settings</button></div>
+
+<div class="card"><h2>🔨 Auction Control</h2>
+<label>Select Player (approved and not sold)</label>
+<select id="auctionPlayerSel"></select>
+<button class="btn btngreen" style="width:100%" onclick="startBidding()">Start Bidding (Base 100)</button>
+<p class="center" id="adminAuctionInfo">No player in auction</p>
+<label>Bidding Team</label>
+<select id="bidTeamSel"></select>
+<div class="ballbtns" style="grid-template-columns:repeat(3,1fr)">
+<button onclick="placeBid(50)">+50</button>
+<button onclick="placeBid(100)">+100</button>
+<button onclick="placeBid(500)">+500</button>
+</div><br>
+<button class="btn btngreen" onclick="sellPlayer()">✅ SOLD</button>
+<button class="btn btnred" onclick="unsoldPlayer()">❌ UNSOLD</button>
+<br><br>
+<button class="btn small btnred" onclick="resetAuction()">Reset Auction (Purse back to 10,000)</button>
+</div>
+
+<div class="card"><h2>Add Match</h2><div class="grid">
+<div><label>Team A</label><select id="mTeamA"></select></div>
+<div><label>Team B</label><select id="mTeamB"></select></div>
+<div><label>Date</label><input id="mDate" type="date"></div>
+<div><label>Time</label><input id="mTime" type="time"></div></div>
+<label>Ground</label><input id="mGround">
+<button class="btn" onclick="addMatch()">Add Match</button>
+<div id="adminMatches"></div></div>
+
+<div class="card"><h2>Start Live Scoring</h2><div class="grid">
+<div><label>Batting Team</label><select id="batTeam"></select></div>
+<div><label>Bowling Team</label><select id="bowlTeam"></select></div>
+<div><label>Total Overs (1-20)</label><input id="totalOvers" type="number" min="1" max="20" value="10"></div>
+<div><label>Bowler Name</label><input id="bowlerName"></div>
+<div><label>Striker</label><input id="strikerName"></div>
+<div><label>Non-Striker</label><input id="nonStrikerName"></div></div>
+<button class="btn btngreen" onclick="startMatch()">Start Match</button>
+<h3>Ball by Ball</h3>
+<div class="ballbtns">
+<button onclick="ball(0)">0</button><button onclick="ball(1)">1</button>
+<button onclick="ball(2)">2</button><button onclick="ball(3)">3</button>
+<button onclick="ball(4)">4</button><button onclick="ball(6)">6</button>
+<button onclick="ball('W')" style="background:#dc2626">Wicket</button>
+<button onclick="ball('WD')">Wide</button><button onclick="ball('NB')">No Ball</button>
+<button onclick="undoBall()" style="background:#f5c518;color:#000">Undo</button>
+</div>
+<p>When a new batsman or bowler comes, change the name above and press:</p>
+<button class="btn small" onclick="changeBatsman()">Change Striker</button>
+<button class="btn small" onclick="changeBowler()">Change Bowler</button>
+</div>
+
+<div class="card"><h2>Registered Players (Only Admin)</h2><div id="adminPlayers"></div></div>
+</div>
+</section>
+</main>
+
+<div class="bottomNav">
+<button class="active" onclick="goTab(0)"><b>⌂</b>Home</button>
+<button onclick="goTab(1)"><b>◎</b>Live Match</button>
+<button onclick="goTab(2)"><b>🔨</b>Auction</button>
+<button onclick="goTab(3)"><b>▣</b>Register</button>
+<button onclick="goTab(4)"><b>👥</b>Players</button>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyCWOJyiiO0JRCMKM6YSggzAHfbwsP_NIo4",
+  authDomain: "panchayat-premier-league.firebaseapp.com",
+  projectId: "panchayat-premier-league",
+  storageBucket: "panchayat-premier-league.firebasestorage.app",
+  messagingSenderId: "574579879241",
+  appId: "1:574579879241:web:0cc9afcfc644b73be9be98"
+};
+firebase.initializeApp(firebaseConfig);
+const db=firebase.firestore();
+
+let S={name:'Panchayat Premier League',season:'Season 1',fee:200,upi:'yourupi@bank',color:'#f5c518',logo:'',
+teams:['Team 1','Team 2','Team 3','Team 4','Team 5','Team 6','Team 7','Team 8']};
+let players=[],matches=[],stats={};
+let L={started:false,bat:'',bowl:'',overs:10,runs:0,wickets:0,balls:0,striker:'',non:'',bowler:'',
+sRuns:0,sBalls:0,nRuns:0,nBalls:0,bRuns:0,bWkts:0,bBalls:0,thisOver:[],history:[]};
+let A={currentId:'',bid:100,team:'',purse:{}};
+const teamColors=['#1d4ed8','#dc2626','#16a34a','#7c3aed','#ea580c','#0891b2','#be185d','#4d7c0f'];
+
+db.collection('settings').doc('main').onSnapshot(d=>{if(d.exists)S=d.data();render()});
+db.collection('players').onSnapshot(q=>{players=q.docs.map(d=>({id:d.id,...d.data()}));render()});
+db.collection('matches').onSnapshot(q=>{matches=q.docs.map(d=>({id:d.id,...d.data()}));render()});
+db.collection('live').doc('main').onSnapshot(d=>{if(d.exists)L=d.data();render()});
+db.collection('meta').doc('stats').onSnapshot(d=>{if(d.exists)stats=d.data();render()});
+db.collection('auction').doc('main').onSnapshot(d=>{if(d.exists)A=d.data();render()});
+
+function tab(id,btn){
+document.querySelectorAll('main section').forEach(s=>s.classList.add('hide'));
+document.getElementById(id).classList.remove('hide');
+document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+if(btn)btn.classList.add('active');
+let order=['home','live','auction','register','players'];
+document.querySelectorAll('.bottomNav button').forEach((b,i)=>b.classList.toggle('active',order[i]===id));
+window.scrollTo(0,0);
+}
+function goTab(i){document.querySelectorAll('nav button')[i].click()}
+function initials(t){return t.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase()}
+function shield(t){
+let i=Math.max(0,S.teams.indexOf(t));
+return '<div class="shield" style="background:linear-gradient(160deg,'+teamColors[i%8]+',#071633)">'+initials(t)+'</div>';
+}
+function purseOf(t){return (A.purse&&A.purse[t]!==undefined)?A.purse[t]:10000}
+function render(){
+document.documentElement.style.setProperty('--gold',S.color||'#f5c518');
+heroSeason.innerText=S.season+' • Cricket Tournament';
+liveSeason.innerText='PPL '+S.season;
+auctionSeason.innerText=S.season+' • Live Bidding';
+feeText.innerText=S.fee;stFee.innerText=S.fee;upiText.innerText=S.upi;
+if(S.logo)logoImg.src=S.logo;
+stTeams.innerText=S.teams.length;
+stPlayers.innerText=players.filter(p=>p.status==='Approved').length;
+stMatches.innerText=matches.length;
+teamList.innerHTML=S.teams.map(t=>'<div class="teamCard">'+shield(t)+'<div><b>'+t+'</b><span>'+initials(t)+'</span></div></div>').join('');
+[mTeamA,mTeamB,batTeam,bowlTeam,bidTeamSel].forEach(sel=>{
+let old=sel.value;sel.innerHTML=S.teams.map(t=>'<option>'+t+'</option>').join('');if(old)sel.value=old;});
+if(document.activeElement.tagName!=='INPUT'){
+setName.value=S.name;setSeason.value=S.season;setFee.value=S.fee;setUpi.value=S.upi;
+setColor.value=S.color||'#f5c518';setTeams.value=S.teams.join(', ');}
+let approved=players.filter(p=>p.status==='Approved');
+publicPlayers.innerHTML=approved.length?approved.map(p=>
+'<div class="player"><img src="'+p.photo+'"><div><b>'+p.name+'</b><br>'+(p.team||'Team not given')+
+(p.soldPrice?' • '+p.soldPrice+' pts':'')+' • '+p.role+'</div></div>').join('')
+:'<p>No player yet.</p>';
+matchList.innerHTML=matches.length?matches.map(m=>
+'<div class="player"><div><b>'+m.a+' vs '+m.b+'</b><br>'+m.date+' • '+m.time+' • '+m.ground+
+(m.winner?'<br>Winner: <b>'+m.winner+'</b>':'')+'</div></div>').join(''):'<p>No match yet.</p>';
+adminMatches.innerHTML=matches.map(m=>
+'<div class="player"><div><b>'+m.a+' vs '+m.b+'</b><br>'+
+'<button class="btn small" onclick="setWinner(\''+m.id+'\',\''+m.a+'\')">'+m.a+' Won</button> '+
+'<button class="btn small" onclick="setWinner(\''+m.id+'\',\''+m.b+'\')">'+m.b+' Won</button> '+
+'<
