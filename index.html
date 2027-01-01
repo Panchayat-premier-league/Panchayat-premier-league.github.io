@@ -333,3 +333,160 @@ adminMatches.innerHTML=matches.map(m=>
 '<button class="btn small" onclick="setWinner(\''+m.id+'\',\''+m.a+'\')">'+m.a+' Won</button> '+
 '<button class="btn small" onclick="setWinner(\''+m.id+'\',\''+m.b+'\')">'+m.b+' Won</button> '+
 '<
+  '<button class="btn small btnred" onclick="delMatch(\''+m.id+'\')">Delete</button></div></div>').join('');
+let pts={};S.teams.forEach(t=>pts[t]={p:0,w:0,l:0,pts:0});
+matches.forEach(m=>{if(m.winner&&pts[m.a]&&pts[m.b]){
+pts[m.a].p++;pts[m.b].p++;pts[m.winner].w++;pts[m.winner].pts+=2;
+pts[m.winner===m.a?m.b:m.a].l++;}});
+pointsBody.innerHTML=Object.entries(pts).sort((a,b)=>b[1].pts-a[1].pts)
+.map((e,i)=>'<tr><td>'+(i+1)+'</td><td>'+e[0]+'</td><td>'+e[1].p+'</td><td>'+e[1].w+'</td><td>'+e[1].l+'</td><td><b>'+e[1].pts+'</b></td></tr>').join('');
+function topList(key){let arr=Object.entries(stats).sort((a,b)=>b[1][key]-a[1][key]).slice(0,5);
+return arr.length?arr.map((e,i)=>'<p>'+(i+1)+'. <b>'+e[0]+'</b> - '+e[1][key]+'</p>').join(''):'<p>No data yet.</p>';}
+topRuns.innerHTML=topList('runs');topWickets.innerHTML=topList('wickets');
+topFours.innerHTML=topList('fours');topSixes.innerHTML=topList('sixes');
+liveBatTeam.innerHTML=L.started?shield(L.bat)+'<div>'+L.bat+'</div>':'Team A';
+liveBowlTeam.innerHTML=L.started?'<div>'+L.bowl+'</div>'+shield(L.bowl):'Team B';
+liveScore.innerText=L.runs+'/'+L.wickets;
+liveTotalOvers.innerText='('+L.overs+' Overs)';
+liveOver.innerText='Overs '+Math.floor(L.balls/6)+'.'+(L.balls%6)+' / '+L.overs;
+overProgress.style.width=Math.min(100,(L.balls/(L.overs*6))*100)+'%';
+strikerRow.innerText=L.started?L.striker+'*':'-';
+strikerRuns.innerText=L.sRuns||0;strikerBalls.innerText='('+(L.sBalls||0)+')';
+nonRow.innerText=L.started?L.non:'-';
+nonRuns.innerText=L.nRuns||0;nonBalls.innerText='('+(L.nBalls||0)+')';
+bowlerRow.innerText=L.started?L.bowler:'-';
+bowlerOvers.innerText=Math.floor((L.bBalls||0)/6)+'.'+((L.bBalls||0)%6);
+bowlerRuns.innerText=L.bRuns||0;bowlerWkts.innerText=L.bWkts||0;
+thisOverCircles.innerHTML=(L.thisOver||[]).map(x=>{
+let cls=x==='W'?'wicket':x===4?'four':x===6?'six':'';
+return '<span class="'+cls+'">'+(x===0?'•':x)+'</span>'}).join('');
+let rate=L.balls?(L.runs/(L.balls/6)):0;
+crr.innerText=rate.toFixed(2);
+projected.innerText=Math.round(rate*L.overs);
+adminPlayers.innerHTML=players.length?players.map(p=>
+'<div class="player"><img src="'+p.photo+'"><div><b>'+p.name+'</b> ('+p.role+')<br>'+
+p.village+' | '+p.mobile+' | Age '+p.age+'<br>Jersey '+p.jerseySize+' No. '+p.jerseyNo+' | '+p.status+
+(p.auctionStatus?' | '+p.auctionStatus+(p.soldPrice?' '+p.soldPrice+' pts':''):'')+
+'<br><a href="'+p.screenshot+'" target="_blank">View Payment Screenshot</a><br>'+
+'<select id="teamSel'+p.id+'">'+S.teams.map(t=>'<option '+(p.team===t?'selected':'')+'>'+t+'</option>').join('')+'</select>'+
+'<button class="btn small btngreen" onclick="approvePlayer(\''+p.id+'\')">Approve + Give Team</button> '+
+'<button class="btn small btnred" onclick="delPlayer(\''+p.id+'\')">Delete</button></div></div>').join('')
+:'<p>No registration yet.</p>';
+let pool=approved.filter(p=>p.auctionStatus!=='Sold');
+let oldSel=auctionPlayerSel.value;
+auctionPlayerSel.innerHTML=pool.length?pool.map(p=>'<option value="'+p.id+'">'+p.name+' ('+p.role+', '+p.village+')</option>').join(''):'<option value="">No player left</option>';
+if(oldSel)auctionPlayerSel.value=oldSel;
+let cur=players.find(p=>p.id===A.currentId);
+auctionLive.innerHTML=cur?
+'<div class="auctionCard"><div class="liveBadge">◎ LIVE</div>'+
+'<img class="auctionPhoto" src="'+cur.photo+'"><h2 style="font-size:32px;margin:14px 0 6px">'+cur.name+'</h2>'+
+'<p>🏏 '+cur.role+' &nbsp; 📍 '+cur.village+' Village</p>'+
+'<div class="bidBox"><small>CURRENT BID</small><div class="bidPrice">'+A.bid+' <span style="font-size:28px">pts</span></div>'+
+'<p>👑 Highest Bid &nbsp; <b>'+(A.team||'No bid yet, base price 100')+'</b></p></div></div>'
+:'<div class="card center"><p>Auction has not started yet, or the next player is coming.</p></div>';
+adminAuctionInfo.innerText=cur?('Now: '+cur.name+' | Bid: '+A.bid+' pts | '+(A.team||'no team yet')):'No player in auction';
+purseBody.innerHTML=S.teams.map(t=>'<tr><td><div class="vsTeam">'+shield(t)+t+'</div></td><td><b style="color:var(--gold)">'+
+purseOf(t).toLocaleString()+' pts</b></td><td>'+
+players.filter(p=>p.team===t&&p.auctionStatus==='Sold').length+'</td></tr>').join('');
+let sold=players.filter(p=>p.auctionStatus==='Sold');
+soldList.innerHTML=sold.length?sold.map(p=>'<div class="player"><img src="'+p.photo+'"><div><b>'+p.name+'</b><br>'+p.team+' • '+p.soldPrice+' pts</div></div>').join(''):'<p>No player sold yet.</p>';
+let unsold=players.filter(p=>p.auctionStatus==='Unsold');
+unsoldList.innerHTML=unsold.length?unsold.map(p=>'<div class="player"><img src="'+p.photo+'"><div><b>'+p.name+'</b><br>'+p.role+' • '+p.village+'</div></div>').join(''):'<p>No unsold player.</p>';
+}
+let photoData='',shotData='',logoData='';
+function compress(file,max,cb){
+let img=new Image(),r=new FileReader();
+r.onload=e=>{img.src=e.target.result};
+img.onload=()=>{let c=document.createElement('canvas'),scale=Math.min(1,max/img.width);
+c.width=img.width*scale;c.height=img.height*scale;
+c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+cb(c.toDataURL('image/jpeg',0.7))};
+r.readAsDataURL(file);
+}
+photo.onchange=e=>compress(e.target.files[0],500,d=>{photoData=d;photoPreview.src=d;photoPreview.style.display='block'});
+screenshot.onchange=e=>compress(e.target.files[0],900,d=>{shotData=d;shotPreview.src=d;shotPreview.style.display='block'});
+setLogo.onchange=e=>compress(e.target.files[0],400,d=>logoData=d);
+regForm.onsubmit=async e=>{e.preventDefault();
+if(!photoData||!shotData)return alert('Please add both photo and screenshot');
+submitBtn.innerText='Submitting...';submitBtn.disabled=true;
+try{
+await db.collection('players').add({photo:photoData,screenshot:shotData,
+name:pname.value,village:village.value,mobile:mobile.value,age:age.value,
+jerseySize:jerseySize.value,jerseyNo:jerseyNo.value,role:role.value,
+status:'Pending',team:'',auctionStatus:'',soldPrice:0,time:Date.now()});
+regMsg.innerText='✅ Registration submitted successfully.';
+e.target.reset();photoData='';shotData='';
+photoPreview.style.display='none';shotPreview.style.display='none';
+}catch(err){regMsg.innerText='❌ Error: '+err.message}
+submitBtn.innerText='Submit Registration';submitBtn.disabled=false;};
+function adminLogin(){if(adminPass.value==='admin123'){loginBox.classList.add('hide');adminPanel.classList.remove('hide')}else alert('Wrong password')}
+async function saveSettings(){
+await db.collection('settings').doc('main').set({
+name:setName.value,season:setSeason.value,fee:setFee.value,upi:setUpi.value,
+color:setColor.value,logo:logoData||S.logo||'',
+teams:setTeams.value.split(',').map(t=>t.trim()).filter(Boolean)});
+alert('Settings saved')}
+function addMatch(){db.collection('matches').add({a:mTeamA.value,b:mTeamB.value,date:mDate.value,time:mTime.value,ground:mGround.value,winner:''})}
+function setWinner(id,w){db.collection('matches').doc(id).update({winner:w})}
+function delMatch(id){db.collection('matches').doc(id).delete()}
+function approvePlayer(id){db.collection('players').doc(id).update({status:'Approved',team:document.getElementById('teamSel'+id).value})}
+function delPlayer(id){db.collection('players').doc(id).delete()}
+function saveAuction(){db.collection('auction').doc('main').set(A)}
+function startBidding(){
+if(!auctionPlayerSel.value)return alert('Please approve a player first');
+A.currentId=auctionPlayerSel.value;A.bid=100;A.team='';
+if(!A.purse)A.purse={};
+saveAuction()}
+function placeBid(amt){
+if(!A.currentId)return alert('Please press Start Bidding first');
+let team=bidTeamSel.value;
+let newBid=A.team?A.bid+amt:100;
+if(newBid>purseOf(team))return alert(team+' has only '+purseOf(team)+' points left');
+A.bid=newBid;A.team=team;saveAuction()}
+async function sellPlayer(){
+if(!A.currentId||!A.team)return alert('SOLD can be pressed only after a bid');
+if(!A.purse)A.purse={};
+A.purse[A.team]=purseOf(A.team)-A.bid;
+await db.collection('players').doc(A.currentId).update({team:A.team,auctionStatus:'Sold',soldPrice:A.bid});
+A.currentId='';A.bid=100;A.team='';saveAuction();alert('SOLD!')}
+async function unsoldPlayer(){
+if(!A.currentId)return alert('No player in auction');
+await db.collection('players').doc(A.currentId).update({auctionStatus:'Unsold',soldPrice:0});
+A.currentId='';A.bid=100;A.team='';saveAuction()}
+async function resetAuction(){
+if(!confirm('The full auction will reset and all players will come back for bidding. Are you sure?'))return;
+for(let p of players){await db.collection('players').doc(p.id).update({auctionStatus:'',soldPrice:0})}
+A={currentId:'',bid:100,team:'',purse:{}};saveAuction();alert('Auction reset done')}
+function stat(name){if(!stats[name])stats[name]={runs:0,fours:0,sixes:0,wickets:0};return stats[name]}
+function saveLive(){db.collection('live').doc('main').set(L);db.collection('meta').doc('stats').set(stats)}
+function startMatch(){
+L={started:true,bat:batTeam.value,bowl:bowlTeam.value,
+overs:Math.min(20,Math.max(1,totalOvers.value||10)),
+runs:0,wickets:0,balls:0,striker:strikerName.value,non:nonStrikerName.value,
+bowler:bowlerName.value,sRuns:0,sBalls:0,nRuns:0,nBalls:0,bRuns:0,bWkts:0,bBalls:0,thisOver:[],history:[]};
+saveLive();alert('Match started')}
+function swapBatsmen(){
+let t=L.striker;L.striker=L.non;L.non=t;
+let r=L.sRuns;L.sRuns=L.nRuns;L.nRuns=r;
+let b=L.sBalls;L.sBalls=L.nBalls;L.nBalls=b;
+}
+function ball(x){
+if(!L.started)return alert('Please start the match first');
+L.history.push(JSON.stringify({live:{...L,history:[]},stats:stats}));
+if(x==='WD'||x==='NB'){L.runs+=1;L.bRuns+=1;L.thisOver.push(x)}
+else{L.balls++;L.bBalls++;L.sBalls++;L.thisOver.push(x);
+if(x==='W'){L.wickets++;L.bWkts++;if(L.bowler)stat(L.bowler).wickets++}
+else{L.runs+=x;L.bRuns+=x;L.sRuns+=x;
+if(L.striker){let st=stat(L.striker);st.runs+=x;if(x===4)st.fours++;if(x===6)st.sixes++}
+if(x%2===1)swapBatsmen()}
+if(L.balls%6===0){swapBatsmen();L.thisOver=[];alert('Over complete. Please change the bowler.')}}
+saveLive()}
+function undoBall(){if(!L.history.length)return;
+let prev=JSON.parse(L.history.pop()),hist=L.history;
+L=prev.live;L.history=hist;stats=prev.stats;saveLive()}
+function changeBatsman(){L.striker=strikerName.value;L.sRuns=0;L.sBalls=0;saveLive()}
+function changeBowler(){L.bowler=bowlerName.value;L.bRuns=0;L.bWkts=0;L.bBalls=0;saveLive()}
+render();
+</script>
+</body>
+</html>
