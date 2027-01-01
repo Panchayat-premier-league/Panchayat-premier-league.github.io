@@ -515,5 +515,19 @@ catch(err){ alert(err.message); }
 };
 });
   </script>
+  <script>
+document.querySelectorAll('#admin button').forEach(function(b){
+if(b.textContent.toLowerCase().indexOf('login')===-1) return;
+b.onclick=function(){
+document.querySelectorAll('#admin .hide').forEach(function(el){
+el.classList.remove('hide');
+});
+document.querySelectorAll('#admin [style*="display"]').forEach(function(el){
+el.style.display='block';
+});
+alert('Admin khul gaya');
+};
+});
+  </script>
 </body>
 </html>
